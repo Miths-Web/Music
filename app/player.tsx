@@ -35,7 +35,11 @@ export default function PlayerScreen() {
   const next = usePlayerStore((s) => s.next);
   const prev = usePlayerStore((s) => s.prev);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
+  const repeat = usePlayerStore((s) => s.repeat);
   const playQueue = usePlayerStore((s) => s.playQueue);
+
+  const [activePage, setActivePage] = useState(0);
 
   const [lyricsRaw, setLyricsRaw] = useState<{ synced: string | null; plain: string | null } | null>(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
@@ -134,6 +138,10 @@ export default function PlayerScreen() {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           style={{ flex: 1 }}
+          onMomentumScrollEnd={(e) => {
+            const page = Math.round(e.nativeEvent.contentOffset.x / width);
+            setActivePage(page);
+          }}
         >
           {/* PAGE 1: ARTWORK */}
           <View style={{ width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl }}>
@@ -189,9 +197,9 @@ export default function PlayerScreen() {
         <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}>
           {/* Swipe Indicator Dots */}
           <View style={styles.dotsRow}>
-            <View style={[styles.dot, styles.dotActive]} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[styles.dot, activePage === i && styles.dotActive]} />
+            ))}
           </View>
 
           <View style={styles.progressWrap}>
@@ -217,8 +225,12 @@ export default function PlayerScreen() {
             <AnimatedPressable onPress={next} style={styles.controlIcon}>
               <Ionicons name="play-skip-forward" size={32} color="#fff" />
             </AnimatedPressable>
-            <AnimatedPressable style={styles.controlIcon}>
-              <Ionicons name="repeat" size={24} color="#fff" />
+            <AnimatedPressable onPress={cycleRepeat} style={styles.controlIcon}>
+              <Ionicons
+                name={repeat === "one" ? "repeat-outline" : "repeat"}
+                size={24}
+                color={repeat !== "off" ? theme.accent : "#fff"}
+              />
             </AnimatedPressable>
           </View>
         </View>
