@@ -6,7 +6,7 @@ import { api, Song, ArtistProfile } from "@/src/services/api";
 import { usePlayerStore } from "@/src/store/playerStore";
 import TrackItem from "@/src/components/TrackItem";
 import AlbumCard from "@/src/components/AlbumCard";
-import { spacing, radius, type } from "@/src/theme/tokens";
+import { spacing, type } from "@/src/theme/tokens";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -28,14 +28,16 @@ export default function ArtistScreen() {
   }, [id]);
 
   const playSong = (song: Song) => {
-    const idx = artist.top_songs.findIndex((s: Song) => s.id === song.id);
-    playQueue(artist.top_songs, idx >= 0 ? idx : 0);
+    const songs = artist?.top_songs ?? [];
+    if (!songs.length) return;
+    const idx = songs.findIndex((s: Song) => s.id === song.id);
+    playQueue(songs, idx >= 0 ? idx : 0);
   };
 
   const playAll = () => {
-    if (artist?.top_songs?.length > 0) {
-      playQueue(artist.top_songs, 0);
-    }
+    const songs = artist?.top_songs ?? [];
+    if (!songs.length) return;
+    playQueue(songs, 0);
   };
 
   if (loading) {

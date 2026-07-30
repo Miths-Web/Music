@@ -53,7 +53,9 @@ export default function Search() {
         setLoading(false);
       }
     }, 500);
-    return () => debounceRef.current && clearTimeout(debounceRef.current);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, [q]);
 
   const play = (song: Song) => {
