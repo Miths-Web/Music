@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Pressable, ScrollView } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { api, Song } from "@/src/services/api";
+import { api, Song, ArtistProfile } from "@/src/services/api";
 import { usePlayerStore } from "@/src/store/playerStore";
 import TrackItem from "@/src/components/TrackItem";
 import AlbumCard from "@/src/components/AlbumCard";
@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 export default function ArtistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const [artist, setArtist] = useState<any>(null);
+  const [artist, setArtist] = useState<ArtistProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const playQueue = usePlayerStore((s) => s.playQueue);
@@ -23,7 +23,7 @@ export default function ArtistScreen() {
     setLoading(true);
     api.artist(id)
       .then(d => setArtist(d))
-      .catch(e => setError("Failed to load artist profile"))
+      .catch(() => setError("Failed to load artist profile"))
       .finally(() => setLoading(false));
   }, [id]);
 

@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { api, Song } from "@/src/services/api";
+import { api, Song, AlbumLike, SearchAllResponse } from "@/src/services/api";
 import { usePlayerStore } from "@/src/store/playerStore";
 import TrackItem from "@/src/components/TrackItem";
 import { spacing, radius, type } from "@/src/theme/tokens";
@@ -26,11 +26,11 @@ export default function Search() {
   const router = useRouter();
   const { theme } = useTheme();
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<any>(null);
-  const [charts, setCharts] = useState<any[]>([]);
+  const [results, setResults] = useState<SearchAllResponse | null>(null);
+  const [charts, setCharts] = useState<AlbumLike[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const debounceRef = useRef<any>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playQueue = usePlayerStore((s) => s.playQueue);
 
   useEffect(() => {
@@ -47,8 +47,8 @@ export default function Search() {
       try {
         const d = await api.searchAll(q.trim());
         setResults(d);
-      } catch (e: any) {
-        setError(e?.message || "Search failed");
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Search failed");
       } finally {
         setLoading(false);
       }
@@ -69,7 +69,7 @@ export default function Search() {
     try {
       const d = await api.charts(lang.toLowerCase());
       setCharts(d.charts);
-    } catch (e: any) {
+    } catch (_e: unknown) {
       setError("Failed to load language charts");
     } finally {
       setLoading(false);
@@ -174,7 +174,7 @@ export default function Search() {
             {results.albums?.length > 0 && (
               <View style={styles.section}>
                 <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Albums</Text>
-                {results.albums.map((album: any) => (
+                {results.albums.map((album) => (
                   <AnimatedPressable key={album.id} style={styles.row} onPress={() => router.push(`/album/${album.id}`)}>
                     <Image source={{ uri: album.image }} style={styles.listImg} />
                     <View style={{ flex: 1, marginLeft: spacing.md }}>

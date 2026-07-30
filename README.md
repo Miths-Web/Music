@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# Music Hub (Expo SDK 57)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Music Hub is a React Native music app built with Expo Router.  
+It includes trending discovery, search, artist and album views, playlist playback, and local download support.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- Expo SDK 57 + Expo Router
+- React Native 0.86
+- TypeScript (strict mode)
+- Zustand + AsyncStorage
+- expo-audio for playback
+
+## Prerequisites
+
+- Node.js 20+
+- npm 10+
+- Expo CLI (`npx expo`)
+
+## Setup
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Configure environment variables:
+
+   Create a `.env` file in the project root:
 
    ```bash
-   npx expo start
+   EXPO_PUBLIC_BACKEND_URL=https://your-backend-url
    ```
 
-In the output, you'll find options to open the app in a
+3. Start development server:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npm run start
+   ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Useful Scripts
 
-## Get a fresh project
+- `npm run start` - start Expo dev server
+- `npm run android` - run native Android build
+- `npm run ios` - run native iOS build
+- `npm run web` - run web target
+- `npm run lint` - run Expo lint checks
 
-When you're ready, run:
+## Project Structure
 
-```bash
-npm run reset-project
-```
+- `/app` - Expo Router screens/routes
+- `/src/components` - reusable UI blocks
+- `/src/services` - API client and typed data contracts
+- `/src/store` - global state (player queue and controls)
+- `/src/utils` - downloads and helper utilities
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Notes
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Backend API base URL is read from `EXPO_PUBLIC_BACKEND_URL`.
+- Android download/save features require media-library permissions at runtime.

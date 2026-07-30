@@ -49,9 +49,10 @@ export default function Home() {
     try {
       if (!isLoadMore) {
         setError(null);
+        const onboardingDone = await AsyncStorage.getItem("music_hub_onboarding_done");
         const savedName = await AsyncStorage.getItem("music_hub_username");
         if (savedName) setUserName(savedName);
-        else setShowOnboarding(true);
+        if (!onboardingDone && !savedName) setShowOnboarding(true);
       } else {
         setLoadingMore(true);
       }
@@ -83,9 +84,15 @@ export default function Home() {
   const saveName = async () => {
     if (inputName.trim().length > 0) {
       await AsyncStorage.setItem("music_hub_username", inputName.trim());
+      await AsyncStorage.setItem("music_hub_onboarding_done", "1");
       setUserName(inputName.trim());
       setShowOnboarding(false);
     }
+  };
+
+  const skipOnboarding = async () => {
+    await AsyncStorage.setItem("music_hub_onboarding_done", "1");
+    setShowOnboarding(false);
   };
 
   const openPlaylist = (item: AlbumLike) => {
@@ -239,6 +246,9 @@ export default function Home() {
             <AnimatedPressable style={[styles.modalBtn, { backgroundColor: theme.textPrimary }]} onPress={saveName}>
               <Text style={[styles.modalBtnText, { color: theme.background }]}>Let's Go</Text>
             </AnimatedPressable>
+            <AnimatedPressable onPress={skipOnboarding} style={styles.skipBtn}>
+              <Text style={[styles.skipBtnText, { color: theme.textSecondary }]}>Skip for now</Text>
+            </AnimatedPressable>
           </View>
         </BlurView>
       </Modal>
@@ -274,5 +284,7 @@ const styles = StyleSheet.create({
   modalSub: { fontSize: type.base, marginBottom: spacing.xl },
   modalInput: { width: "100%", fontSize: type.lg, padding: spacing.md, borderRadius: 12, marginBottom: spacing.xl, textAlign: "center", borderWidth: 1 },
   modalBtn: { paddingVertical: spacing.md, paddingHorizontal: spacing.xxl, borderRadius: 99 },
-  modalBtnText: { fontSize: type.lg, fontWeight: "700" }
+  modalBtnText: { fontSize: type.lg, fontWeight: "700" },
+  skipBtn: { marginTop: spacing.md },
+  skipBtnText: { fontSize: type.base, fontWeight: "600" }
 });

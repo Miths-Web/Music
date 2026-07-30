@@ -3,6 +3,8 @@
  * In development, uses the EXPO_PUBLIC_BACKEND_URL environment variable.
  */
 const BASE = process.env.EXPO_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const REQUEST_TIMEOUT_MS = 12000;
+const RETRY_ATTEMPTS = 1;
 
 /**
  * Standardized Song schema matching the backend models.
@@ -34,6 +36,30 @@ export type AlbumLike = {
   type: string;
 };
 
+export type ArtistBrief = {
+  id: string;
+  title: string;
+  image: string;
+  type?: string;
+};
+
+export type SearchAllResponse = {
+  top_result?: Song | AlbumLike | ArtistBrief | null;
+  songs: Song[];
+  albums: AlbumLike[];
+  artists: ArtistBrief[];
+};
+
+export type ArtistProfile = {
+  id: string;
+  name: string;
+  image: string;
+  bio?: string;
+  follower_count?: string;
+  top_songs: Song[];
+  top_albums: AlbumLike[];
+};
+
 export type TrendingResponse = {
   trending_songs: Song[];
   new_albums: AlbumLike[];
@@ -46,10 +72,37 @@ export type TrendingResponse = {
  * @param path The API endpoint path.
  * @returns The JSON response.
  */
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= RETRY_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(`${BASE}/api${path}`, { ...init, signal: controller.signal });
+
+      if (!res.ok) {
+        if (res.status >= 500 && attempt < RETRY_ATTEMPTS) {
+          continue;
+        }
+        throw new Error(`HTTP Error: ${res.status}`);
+      }
+      return (await res.json()) as T;
+    } catch (error) {
+      const err = error instanceof Error ? error : new Error("Request failed");
+      lastError = err;
+      if (attempt >= RETRY_ATTEMPTS) break;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  throw lastError ?? new Error("Request failed");
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}/api${path}`);
-  if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
-  return res.json();
+  return requestJson<T>(path);
 }
 
 /**
@@ -67,13 +120,13 @@ export const api = {
   searchAlbums: (q: string) => get<{ albums: AlbumLike[] }>(`/search/albums?q=${encodeURIComponent(q)}`),
   
   /** Universal search for top result, songs, and artists. */
-  searchAll: (q: string) => get<any>(`/search/all?q=${encodeURIComponent(q)}`),
+  searchAll: (q: string) => get<SearchAllResponse>(`/search/all?q=${encodeURIComponent(q)}`),
   
   /** Fetch curated playlists/charts for a specific language. */
   charts: (language: string) => get<{ charts: AlbumLike[] }>(`/charts/${language}`),
   
   /** Fetch artist details and top songs. */
-  artist: (id: string) => get<any>(`/artist/${id}`),
+  artist: (id: string) => get<ArtistProfile>(`/artist/${id}`),
 
   /** Fetch detailed info for a specific song. */
   song: (id: string) => get<Song>(`/song/${id}`),
@@ -103,7 +156,7 @@ export const api = {
   
   /** Add a song to favorites in MongoDB. */
   addFavorite: async (s: Song) => {
-    const res = await fetch(`${BASE}/api/favorites`, {
+    return requestJson(`/favorites`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -111,14 +164,10 @@ export const api = {
         stream_url: s.stream_url, duration: s.duration, album: s.album,
       }),
     });
-    if (!res.ok) throw new Error("Failed to add favorite");
-    return res.json();
   },
   
   /** Remove a song from favorites. */
   removeFavorite: async (id: string) => {
-    const res = await fetch(`${BASE}/api/favorites/${id}`, { method: "DELETE" });
-    if (!res.ok) throw new Error("Failed to remove favorite");
-    return res.json();
+    return requestJson(`/favorites/${id}`, { method: "DELETE" });
   },
 };
