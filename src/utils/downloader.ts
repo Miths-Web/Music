@@ -31,12 +31,17 @@ export async function downloadSong(url: string, title: string, artist: string) {
     if (Platform.OS === 'android') {
       try {
         const asset = await MediaLibrary.createAssetAsync(uri);
-        // Save to 'Music Hub' album
-        await MediaLibrary.createAlbumAsync('Music Hub', asset, false);
-        Alert.alert('Download Complete', 'Song saved to your Music folder/Gallery!');
+        // Check if album already exists to avoid createAlbumAsync throwing
+        const existingAlbum = await MediaLibrary.getAlbumAsync('Music Hub');
+        if (existingAlbum) {
+          await MediaLibrary.addAssetsToAlbumAsync([asset], existingAlbum, false);
+        } else {
+          await MediaLibrary.createAlbumAsync('Music Hub', asset, false);
+        }
+        Alert.alert('Download Complete', 'Song saved to your Music folder!');
       } catch (e) {
         console.error('MediaLibrary Error:', e);
-        Alert.alert('Download Complete', 'Song downloaded to app storage, but failed to move to gallery.');
+        Alert.alert('Download Complete', 'Song downloaded, but failed to move to gallery.');
       }
     } else {
       // iOS

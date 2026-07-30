@@ -51,8 +51,13 @@ function startProgressTracking(set: (s: Partial<State>) => void, get: () => Stat
         if (repeat === "one") {
           p.seekTo(0);
           p.play();
-        } else {
+        } else if (index < queue.length - 1 || repeat === "all") {
           next();
+        } else {
+          // Queue ended, repeat is off — stop UI
+          p.pause();
+          set({ isPlaying: false, position: 0 });
+          stopProgressTracking();
         }
       } else {
         set({ position: posMs, duration: durMs });
