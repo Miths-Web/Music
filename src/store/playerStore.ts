@@ -33,12 +33,12 @@ let progressInterval: ReturnType<typeof setInterval> | null = null;
 
 function getPlayer(): AudioPlayer {
   if (!player) {
-    player = createAudioPlayer(undefined, { androidAudioContentType: "music" });
+    player = createAudioPlayer();
   }
   return player;
 }
 
-function startProgressTracking(set: (s: Partial<State>) => void, get: () => State) {
+function startProgressTracking(set: (s: Partial<State>) => void, get: () => State & Actions) {
   if (progressInterval) clearInterval(progressInterval);
   progressInterval = setInterval(() => {
     const p = getPlayer();
@@ -51,8 +51,13 @@ function startProgressTracking(set: (s: Partial<State>) => void, get: () => Stat
         if (repeat === "one") {
           p.seekTo(0);
           p.play();
-        } else {
+          set({ position: 0, duration: durMs, isPlaying: true });
+        } else if (index < queue.length - 1 || repeat === "all") {
           get().next();
+        } else {
+          p.pause();
+          set({ isPlaying: false, position: durMs, duration: durMs });
+          stopProgressTracking();
         }
       } else {
         set({ position: posMs, duration: durMs });

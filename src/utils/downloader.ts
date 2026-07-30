@@ -32,7 +32,12 @@ export async function downloadSong(url: string, title: string, artist: string) {
       try {
         const asset = await MediaLibrary.createAssetAsync(uri);
         // Save to 'Music Hub' album
-        await MediaLibrary.createAlbumAsync('Music Hub', asset, false);
+        const album = await MediaLibrary.getAlbumAsync('Music Hub');
+        if (album) {
+          await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);
+        } else {
+          await MediaLibrary.createAlbumAsync('Music Hub', asset, false);
+        }
         Alert.alert('Download Complete', 'Song saved to your Music folder/Gallery!');
       } catch (e) {
         console.error('MediaLibrary Error:', e);

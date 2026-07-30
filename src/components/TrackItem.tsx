@@ -25,7 +25,14 @@ export default function TrackItem({ song, onPress, index, testID }: Props) {
         <Text numberOfLines={1} style={styles.title}>{song.title}</Text>
         <Text numberOfLines={1} style={styles.artist}>{song.artist}</Text>
       </View>
-      <Pressable onPress={() => downloadSong(song.stream_url || "", song.title, song.artist)} hitSlop={10} style={{ padding: spacing.sm }}>
+      <Pressable
+        onPress={(e) => {
+          e.stopPropagation();
+          downloadSong(song.stream_url || "", song.title, song.artist);
+        }}
+        hitSlop={10}
+        style={{ padding: spacing.sm }}
+      >
         <Ionicons name="download-outline" size={20} color={"rgba(255,255,255,0.6)"} />
       </Pressable>
     </Pressable>
