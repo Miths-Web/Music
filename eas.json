@@ -10,6 +10,9 @@
     "preview": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_USE_NEW_ARCHITECTURE": "0"
       }
     },
     "production": {}

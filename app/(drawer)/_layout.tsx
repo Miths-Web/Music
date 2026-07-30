@@ -1,12 +1,11 @@
 import React from "react";
-import { Drawer } from "expo-router/drawer";
+import { Drawer, DrawerContentScrollView, DrawerItemList } from "expo-router/drawer";
 import { View, StyleSheet, Pressable, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import MiniPlayer from "@/src/components/MiniPlayer";
 import { spacing, type } from "@/src/theme/tokens";
-import { DrawerContentScrollView, DrawerItemList } from "@react-navigation/drawer";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { useTheme } from "@/src/theme/ThemeProvider";

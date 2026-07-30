@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import TrackPlayer, { State as TPState, Event, Capability, AppKilledPlaybackBehavior } from "react-native-track-player";
+import { AudioPlayer, createAudioPlayer } from "expo-audio";
 import { Song } from "@/src/services/api";
 
 type State = {
@@ -25,10 +25,48 @@ type Actions = {
   seek: (ms: number) => Promise<void>;
   toggleShuffle: () => void;
   cycleRepeat: () => void;
-  _setupPlayer: () => Promise<void>;
 };
 
-let isSetup = false;
+// Module-level singleton player instance
+let player: AudioPlayer | null = null;
+let progressInterval: ReturnType<typeof setInterval> | null = null;
+
+function getPlayer(): AudioPlayer {
+  if (!player) {
+    player = createAudioPlayer(undefined, { androidAudioContentType: "music" });
+  }
+  return player;
+}
+
+function startProgressTracking(set: (s: Partial<State>) => void, get: () => State) {
+  if (progressInterval) clearInterval(progressInterval);
+  progressInterval = setInterval(() => {
+    const p = getPlayer();
+    try {
+      const posMs = (p.currentTime ?? 0) * 1000;
+      const durMs = (p.duration ?? 0) * 1000;
+      // Detect natural end of song
+      const { repeat, queue, index } = get();
+      if (durMs > 0 && posMs >= durMs - 500) {
+        if (repeat === "one") {
+          p.seekTo(0);
+          p.play();
+        } else {
+          get().next();
+        }
+      } else {
+        set({ position: posMs, duration: durMs });
+      }
+    } catch (_) {}
+  }, 500);
+}
+
+function stopProgressTracking() {
+  if (progressInterval) {
+    clearInterval(progressInterval);
+    progressInterval = null;
+  }
+}
 
 export const usePlayerStore = create<State & Actions>()(
   persist(
@@ -44,78 +82,83 @@ export const usePlayerStore = create<State & Actions>()(
       repeat: "off",
       isOfflineMode: false,
 
-      _setupPlayer: async () => {
-        if (isSetup) return;
-        try {
-          await TrackPlayer.setupPlayer();
-          await TrackPlayer.updateOptions({
-            android: {
-              appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,
-            },
-            capabilities: [
-              Capability.Play,
-              Capability.Pause,
-              Capability.SkipToNext,
-              Capability.SkipToPrevious,
-              Capability.Stop,
-              Capability.SeekTo,
-            ],
-            compactCapabilities: [Capability.Play, Capability.Pause, Capability.SkipToNext],
-          });
-          isSetup = true;
+      playQueue: async (songs, startIndex = 0) => {
+        if (!songs.length) return;
+        const song = songs[startIndex];
+        const url = song.stream_url || "";
+        if (!url) return;
 
-          // Event Listeners
-          TrackPlayer.addEventListener(Event.PlaybackState, (event) => {
-            set({ isPlaying: event.state === TPState.Playing, isLoading: event.state === TPState.Buffering });
-          });
-          TrackPlayer.addEventListener(Event.PlaybackTrackChanged, async (event) => {
-            if (event.nextTrack != null) {
-              const track = await TrackPlayer.getTrack(event.nextTrack);
-              if (track) set({ current: track as any, index: event.nextTrack });
-            }
-          });
-          TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, (event) => {
-            set({ position: event.position * 1000, duration: event.duration * 1000 });
-          });
+        set({ isLoading: true, queue: songs, index: startIndex, current: song, isPlaying: false, position: 0, duration: 0 });
+        stopProgressTracking();
+
+        try {
+          const p = getPlayer();
+          // Replace source and play
+          p.replace({ uri: url });
+          p.play();
+
+          set({ isLoading: false, isPlaying: true });
+          startProgressTracking(set, get);
         } catch (e) {
-          console.log("TrackPlayer setup error:", e);
+          console.error("playQueue error:", e);
+          set({ isLoading: false });
         }
       },
 
-      playQueue: async (songs, startIndex = 0) => {
-        await get()._setupPlayer();
-        const tracks = songs.map(s => ({
-          id: s.id,
-          url: s.stream_url || "",
-          title: s.title,
-          artist: s.artist,
-          artwork: s.image,
-          duration: s.duration,
-        }));
-        
-        await TrackPlayer.reset();
-        await TrackPlayer.add(tracks);
-        await TrackPlayer.skip(startIndex);
-        await TrackPlayer.play();
-        set({ queue: songs, current: songs[startIndex], index: startIndex });
-      },
-
       togglePlay: async () => {
+        const p = getPlayer();
         const { isPlaying } = get();
-        if (isPlaying) await TrackPlayer.pause();
-        else await TrackPlayer.play();
+        try {
+          if (isPlaying) {
+            p.pause();
+            set({ isPlaying: false });
+          } else {
+            p.play();
+            set({ isPlaying: true });
+          }
+        } catch (e) {
+          console.error("togglePlay error:", e);
+        }
       },
 
       next: async () => {
-        await TrackPlayer.skipToNext();
+        const { queue, index, repeat, shuffle } = get();
+        if (!queue.length) return;
+        let nextIndex: number;
+        if (shuffle) {
+          nextIndex = Math.floor(Math.random() * queue.length);
+        } else if (index < queue.length - 1) {
+          nextIndex = index + 1;
+        } else if (repeat === "all") {
+          nextIndex = 0;
+        } else {
+          return;
+        }
+        await get().playQueue(queue, nextIndex);
       },
 
       prev: async () => {
-        await TrackPlayer.skipToPrevious();
+        const { queue, index, position } = get();
+        if (!queue.length) return;
+        // If >3s in, restart current song; otherwise go prev
+        if (position > 3000 && index >= 0) {
+          const p = getPlayer();
+          p.seekTo(0);
+          set({ position: 0 });
+          return;
+        }
+        const prevIndex = index > 0 ? index - 1 : 0;
+        await get().playQueue(queue, prevIndex);
       },
 
-      seek: async (ms) => {
-        await TrackPlayer.seekTo(ms / 1000);
+      seek: async (ms: number) => {
+        try {
+          const p = getPlayer();
+          p.seekTo(ms / 1000);
+          set({ position: ms });
+        } catch (e) {
+          console.error("seek error:", e);
+        }
       },
 
       toggleShuffle: () => {
@@ -125,12 +168,16 @@ export const usePlayerStore = create<State & Actions>()(
       cycleRepeat: () => {
         const next = get().repeat === "off" ? "all" : get().repeat === "all" ? "one" : "off";
         set({ repeat: next });
-      }
+      },
     }),
     {
       name: "music-hub-player",
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ repeat: state.repeat, shuffle: state.shuffle, isOfflineMode: state.isOfflineMode }),
+      partialize: (state) => ({
+        repeat: state.repeat,
+        shuffle: state.shuffle,
+        isOfflineMode: state.isOfflineMode,
+      }),
     }
   )
 );
