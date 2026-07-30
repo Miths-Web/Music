@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, ScrollView, Dimensions,
-  ActivityIndicator, Platform, FlatList
+  ActivityIndicator, Platform, FlatList, NativeSyntheticEvent, NativeScrollEvent
 } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -35,6 +35,8 @@ export default function PlayerScreen() {
   const next = usePlayerStore((s) => s.next);
   const prev = usePlayerStore((s) => s.prev);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+  const repeat = usePlayerStore((s) => s.repeat);
+  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
   const playQueue = usePlayerStore((s) => s.playQueue);
 
   const [lyricsRaw, setLyricsRaw] = useState<{ synced: string | null; plain: string | null } | null>(null);
@@ -42,6 +44,7 @@ export default function PlayerScreen() {
   const [isFav, setIsFav] = useState(false);
   const [similarSongs, setSimilarSongs] = useState<Song[]>([]);
   const [similarLoading, setSimilarLoading] = useState(false);
+  const [activePage, setActivePage] = useState(0);
 
   const lyrics: LrcLine[] = useMemo(() => {
     if (lyricsRaw?.synced) return parseLrc(lyricsRaw.synced);
@@ -91,6 +94,11 @@ export default function PlayerScreen() {
     playQueue(similarSongs, idx >= 0 ? idx : 0);
   };
 
+  const onPagerMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const page = Math.round(event.nativeEvent.contentOffset.x / width);
+    setActivePage(Math.max(0, Math.min(2, page)));
+  };
+
   if (!current) {
     return (
       <SafeAreaView style={styles.root}>
@@ -134,6 +142,7 @@ export default function PlayerScreen() {
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           style={{ flex: 1 }}
+          onMomentumScrollEnd={onPagerMomentumEnd}
         >
           {/* PAGE 1: ARTWORK */}
           <View style={{ width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl }}>
@@ -189,9 +198,9 @@ export default function PlayerScreen() {
         <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}>
           {/* Swipe Indicator Dots */}
           <View style={styles.dotsRow}>
-            <View style={[styles.dot, styles.dotActive]} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
+            <View style={[styles.dot, activePage === 0 && styles.dotActive]} />
+            <View style={[styles.dot, activePage === 1 && styles.dotActive]} />
+            <View style={[styles.dot, activePage === 2 && styles.dotActive]} />
           </View>
 
           <View style={styles.progressWrap}>
@@ -217,8 +226,8 @@ export default function PlayerScreen() {
             <AnimatedPressable onPress={next} style={styles.controlIcon}>
               <Ionicons name="play-skip-forward" size={32} color="#fff" />
             </AnimatedPressable>
-            <AnimatedPressable style={styles.controlIcon}>
-              <Ionicons name="repeat" size={24} color="#fff" />
+            <AnimatedPressable onPress={cycleRepeat} style={styles.controlIcon}>
+              <Ionicons name={repeat === "one" ? "repeat-outline" : "repeat"} size={24} color={repeat === "off" ? "#fff" : theme.accent} />
             </AnimatedPressable>
           </View>
         </View>
