@@ -3,7 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { LogBox } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import TrackPlayer, { Event } from "react-native-track-player";
+
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/src/theme/ThemeProvider";
@@ -11,17 +11,7 @@ import { ThemeProvider, useTheme } from "@/src/theme/ThemeProvider";
 LogBox.ignoreAllLogs(true);
 SplashScreen.preventAutoHideAsync();
 
-try {
-  TrackPlayer.registerPlaybackService(() => async () => {
-    TrackPlayer.addEventListener(Event.RemotePlay, () => TrackPlayer.play());
-    TrackPlayer.addEventListener(Event.RemotePause, () => TrackPlayer.pause());
-    TrackPlayer.addEventListener(Event.RemoteNext, () => TrackPlayer.skipToNext());
-    TrackPlayer.addEventListener(Event.RemotePrevious, () => TrackPlayer.skipToPrevious());
-    TrackPlayer.addEventListener(Event.RemoteStop, () => TrackPlayer.stop());
-  });
-} catch (e) {
-  // Prevent duplicate registration errors on hot reload
-}
+
 
 function InnerLayout() {
   const { theme, isDark } = useTheme();
