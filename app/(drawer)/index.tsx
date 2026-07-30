@@ -100,7 +100,7 @@ export default function Home() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={{ flex: 1, paddingTop: insets.top }}>
+      <View style={{ flex: 1, paddingTop: insets.top + 44 }}>
         <ScrollView
           testID="home-scroll"
           contentContainerStyle={{ paddingBottom: 160 }}
@@ -257,11 +257,11 @@ function Section({ title, children, theme }: { title: string; children: React.Re
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.sm },
+  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xs },
   heroLabel: { fontSize: type.sm, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase" },
-  hero: { fontSize: type.hero, fontWeight: "700", marginTop: 4, letterSpacing: -1 },
-  section: { marginTop: spacing.xl },
-  sectionTitle: { fontSize: type.xl, fontWeight: "700", paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  hero: { fontSize: type.hero, fontWeight: "700", marginTop: 2, letterSpacing: -1 },
+  section: { marginTop: spacing.md },
+  sectionTitle: { fontSize: type.xl, fontWeight: "700", paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
   hRow: { paddingHorizontal: spacing.lg, gap: spacing.md },
   errorBox: { margin: spacing.lg, padding: spacing.xl, borderRadius: 16, borderWidth: 1 },
   errorText: { fontSize: type.md, lineHeight: 24 },

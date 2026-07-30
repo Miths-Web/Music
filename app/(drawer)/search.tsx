@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, TextInput, FlatList,
-  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView,
+  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Dimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,12 +15,17 @@ import { useTheme } from "@/src/theme/ThemeProvider";
 import AnimatedPressable from "@/src/components/AnimatedPressable";
 
 const CATEGORIES = [
-  { key: "hindi", label: "Hindi", color: "#FF375F" },
-  { key: "punjabi", label: "Punjabi", color: "#FF9500" },
-  { key: "english", label: "English", color: "#5856D6" },
-  { key: "tamil", label: "Tamil", color: "#34C759" },
-  { key: "telugu", label: "Telugu", color: "#FF2D55" },
+  { key: "hindi", label: "Hindi", color: "#FF375F", icon: "🎵" },
+  { key: "punjabi", label: "Punjabi", color: "#FF9500", icon: "🥁" },
+  { key: "english", label: "English", color: "#5856D6", icon: "🎸" },
+  { key: "tamil", label: "Tamil", color: "#34C759", icon: "🎶" },
+  { key: "telugu", label: "Telugu", color: "#FF2D55", icon: "🎤" },
+  { key: "bhojpuri", label: "Bhojpuri", color: "#AF52DE", icon: "🎺" },
 ];
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const CARD_GAP = 12;
+const CARD_WIDTH = (SCREEN_WIDTH - spacing.lg * 2 - CARD_GAP) / 2;
 
 export default function Search() {
   const router = useRouter();
@@ -117,8 +122,9 @@ export default function Search() {
                 <AnimatedPressable
                   key={c.key}
                   onPress={() => pickCategory(c.label)}
-                  style={[styles.catCard, { backgroundColor: c.color }]}
+                  style={[styles.catCard, { backgroundColor: c.color, width: CARD_WIDTH }]}
                 >
+                  <Text style={styles.catIcon}>{c.icon}</Text>
                   <Text style={styles.catText}>{c.label}</Text>
                 </AnimatedPressable>
               ))}
@@ -206,12 +212,13 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: type.lg, paddingVertical: 0 },
   sectionTitle: { fontSize: type.xl, fontWeight: "700", marginBottom: spacing.md, paddingHorizontal: spacing.lg },
   section: { marginTop: spacing.xl },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GAP },
   catCard: {
-    width: "48%", height: 96, borderRadius: radius.md,
+    height: 100, borderRadius: radius.md,
     padding: spacing.md, justifyContent: "flex-end",
   },
-  catText: { color: "#fff", fontSize: type.lg, fontWeight: "700" },
+  catIcon: { fontSize: 28, marginBottom: 4 },
+  catText: { color: "#fff", fontSize: type.xl, fontWeight: "700" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   listImg: { width: 60, height: 60, borderRadius: 8, backgroundColor: "rgba(128,128,128,0.2)" },
