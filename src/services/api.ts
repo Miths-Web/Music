@@ -89,8 +89,14 @@ export const api = {
   
   /** Fetch synced or plain lyrics from LRCLIB. */
   lyrics: (song: Song) => {
+    // Sanitize title to improve LRCLIB match rate (remove brackets/parentheses content)
+    let cleanTitle = song.title.replace(/\[.*?\]|\(.*?\)|\{.*?\}/g, "").trim();
+    if (cleanTitle.includes("-")) {
+      cleanTitle = cleanTitle.split("-")[0].trim();
+    }
+    
     const p = new URLSearchParams({
-      title: song.title,
+      title: cleanTitle,
       artist: song.artist.split(",")[0].trim(),
       album: song.album,
       duration: String(song.duration || 0),

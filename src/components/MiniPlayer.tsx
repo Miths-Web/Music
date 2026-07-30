@@ -9,7 +9,7 @@ import { spacing, radius, type } from "@/src/theme/tokens";
 
 export default function MiniPlayer({ tabBarHeight }: { tabBarHeight: number }) {
   const router = useRouter();
-  const current = usePlayerStore((s) => s.current);
+  const current = usePlayerStore((s) => s.currentSong);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const position = usePlayerStore((s) => s.position);
   const duration = usePlayerStore((s) => s.duration);

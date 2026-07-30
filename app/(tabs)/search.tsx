@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TextInput, FlatList,
   ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Dimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -30,6 +30,7 @@ const CARD_WIDTH = (SCREEN_WIDTH - spacing.lg * 2 - CARD_GAP) / 2;
 export default function Search() {
   const router = useRouter();
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<any>(null);
   const [charts, setCharts] = useState<any[]>([]);
@@ -81,6 +82,8 @@ export default function Search() {
     }
   };
 
+  const bottomPad = insets.bottom + 56 + 76 + spacing.md;
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]} edges={["top"]}>
       <KeyboardAvoidingView
@@ -115,7 +118,7 @@ export default function Search() {
         ) : error ? (
           <View style={styles.center}><Text style={{ color: theme.textSecondary }}>{error}</Text></View>
         ) : q.trim().length < 2 && charts.length === 0 ? (
-          <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 200 }}>
+          <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: bottomPad }}>
             <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Browse Languages</Text>
             <View style={styles.grid}>
               {CATEGORIES.map((c) => (
@@ -134,7 +137,7 @@ export default function Search() {
           <FlatList
             data={charts}
             keyExtractor={(a) => a.id}
-            contentContainerStyle={{ padding: spacing.lg, paddingBottom: 200 }}
+            contentContainerStyle={{ padding: spacing.lg, paddingBottom: bottomPad }}
             ListHeaderComponent={<Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Curated Playlists</Text>}
             renderItem={({ item }) => (
               <AnimatedPressable style={styles.row} onPress={() => router.push(`/playlist/${item.id}`)}>
@@ -147,7 +150,7 @@ export default function Search() {
             )}
           />
         ) : results ? (
-          <ScrollView contentContainerStyle={{ paddingBottom: 200 }} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={{ paddingBottom: bottomPad }} keyboardShouldPersistTaps="handled">
             
             {/* Top Result / Artists */}
             {results.artists?.length > 0 && (

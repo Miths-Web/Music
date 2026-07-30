@@ -8,9 +8,14 @@ import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/src/theme/ThemeProvider";
 
+import TrackPlayer from "react-native-track-player";
+
 LogBox.ignoreAllLogs(true);
 SplashScreen.preventAutoHideAsync();
 
+try {
+  TrackPlayer.registerPlaybackService(() => require("@/src/services/playbackService"));
+} catch (e) {}
 
 
 function InnerLayout() {
@@ -20,7 +25,7 @@ function InnerLayout() {
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
-        <Stack.Screen name="(drawer)" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="player"
           options={{

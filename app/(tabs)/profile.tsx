@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@/src/theme/ThemeProvider";
@@ -13,6 +13,7 @@ export default function ProfileScreen() {
   const { theme, mode, setMode, isDark } = useTheme();
   const [name, setName] = useState("Music Lover");
   const [stats, setStats] = useState({ likes: 0, downloads: 0 });
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     AsyncStorage.getItem("music_hub_username").then(n => { if (n) setName(n); });
@@ -36,9 +37,11 @@ export default function ProfileScreen() {
     { id: "system", label: "System Default", icon: "settings-outline" },
   ] as const;
 
+  const bottomPad = insets.bottom + 56 + 76 + spacing.md;
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomPad }}>
         
         {/* Header Profile */}
         <View style={styles.header}>
@@ -83,7 +86,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Advanced Settings Placeholder */}
+        {/* Advanced Settings */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Advanced</Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -104,7 +107,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { alignItems: "center", paddingTop: spacing.xl, paddingBottom: spacing.lg },
+  header: { alignItems: "center", paddingTop: spacing.md, paddingBottom: spacing.lg },
   avatar: { width: 100, height: 100, borderRadius: 50, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
   name: { fontSize: type.xl, fontWeight: "800", marginBottom: spacing.xs },
   badge: { fontSize: type.sm, fontWeight: "600", textTransform: "uppercase", letterSpacing: 1 },
