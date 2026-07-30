@@ -73,16 +73,16 @@ export const api = {
   charts: (language: string) => get<{ charts: AlbumLike[] }>(`/charts/${language}`),
   
   /** Fetch artist details and top songs. */
-  artist: (id: string) => get<any>(`/artist/${id}`),
+  artist: (id: string, page: number = 1) => get<any>(`/artist/${id}?page=${page}`),
 
   /** Fetch detailed info for a specific song. */
   song: (id: string) => get<Song>(`/song/${id}`),
   
   /** Fetch an album and all its associated tracks. */
-  album: (id: string) => get<{ id: string; title: string; artist: string; image: string; songs: Song[] }>(`/album/${id}`),
+  album: (id: string, page: number = 1) => get<{ id: string; title: string; artist: string; image: string; songs: Song[] }>(`/album/${id}?page=${page}`),
   
   /** Fetch a curated playlist and all its tracks. */
-  playlist: (id: string) => get<{ id: string; title: string; image: string; songs: Song[] }>(`/playlist/${id}`),
+  playlist: (id: string, page: number = 1) => get<{ id: string; title: string; image: string; songs: Song[] }>(`/playlist/${id}?page=${page}`),
   
   /** Fetch similar songs based on a seed song (Spotify Auto-Play feature). */
   recommendations: (songId: string) => get<{ songs: Song[] }>(`/recommendations?song_id=${songId}`),
